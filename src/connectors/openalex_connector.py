@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -151,7 +152,14 @@ def _reconstruct_abstract(inv: dict[str, list[int]] | None) -> str:
 def _map_venue(source: dict[str, Any]) -> tuple[str, str]:
     """Match a full source name or return the original name with no rank."""
     name = str(source.get("display_name") or "").strip()
-    return _VENUE_BY_NAME.get(name.casefold(), (name, ""))
+    key = name.casefold()
+    if re.fullmatch(
+        r"advances in neural information processing systems"
+        r"(?: [0-9]+(?: main conference)?)?",
+        key,
+    ):
+        return _VENUE_MAP["Neural Information Processing Systems"]
+    return _VENUE_BY_NAME.get(key, (name, ""))
 
 
 def _work_to_paper(work: dict[str, Any]) -> Paper | None:
